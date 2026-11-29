@@ -1,0 +1,23 @@
+{
+  "name": "krafto-prototype",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "export": "npm run build && node scripts/export-standalone.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8"
+  },
+  "dependencies": {
+    "@fontsource/geologica": "5.3.0",
+    "@fontsource/golos-text": "5.3.0",
+    "@fontsource/jetbrains-mono": "5.3.0",
+    "dompurify": "3.5.0",
+    "marked": "18.3.0"
+  }
+}
