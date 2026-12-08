@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "Krafto",
+  "short_name": "Krafto",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1f4f0",
+  "theme_color": "#f1f4f0",
+  "icons": [
+    {"src": "./icons/krafto-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "./icons/krafto-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

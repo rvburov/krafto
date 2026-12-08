@@ -1,0 +1,11 @@
+node_modules/
+lib/
+src-gen/
+.yarn-cache/
+.theia-cache/
+.theia/
+*.tsbuildinfo
+*.log
+.browser_modules/
+/apps/*/esbuild.mjs
+/apps/*/gen-esbuild.*.mjs

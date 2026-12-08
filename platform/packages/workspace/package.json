@@ -1,0 +1,21 @@
+{
+  "name": "@krafto/workspace",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@theia/core": "1.77.1"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  },
+  "theiaExtensions": [
+    {
+      "frontend": "lib/browser/workspace-frontend-module.js",
+      "backend": "lib/node/workspace-backend-module.js"
+    }
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  }
+}

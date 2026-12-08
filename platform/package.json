@@ -1,0 +1,23 @@
+{
+  "name": "krafto-platform",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "yarn@1.22.22",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build:extension": "yarn workspace @krafto/workspace build",
+    "build:web": "yarn build:extension && yarn workspace @krafto/browser build",
+    "start:web": "yarn workspace @krafto/browser start",
+    "build:desktop": "yarn build:extension && yarn workspace @krafto/electron build",
+    "start:desktop": "yarn workspace @krafto/electron start"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

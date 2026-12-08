@@ -1,0 +1,46 @@
+.krafto-workspace-panel {
+    display: flex;
+    flex: 1;
+    min-width: 220px;
+    min-height: 0;
+    flex-direction: column;
+    background: var(--theia-sideBar-background);
+}
+
+.krafto-workspace-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    padding: 6px;
+    border-bottom: 1px solid var(--theia-sideBar-border);
+}
+
+.krafto-workspace-tabs button,
+.krafto-workspace-status button {
+    padding: 5px 7px;
+    color: var(--theia-foreground);
+    background: transparent;
+    border: 0;
+    border-radius: 5px;
+    font: inherit;
+    cursor: pointer;
+}
+
+.krafto-workspace-tabs button[aria-pressed="true"],
+.krafto-workspace-tabs button:hover,
+.krafto-workspace-status button:hover {
+    background: var(--theia-list-hoverBackground);
+}
+
+.krafto-workspace-status {
+    margin: 0;
+    padding: 0 6px;
+    color: var(--theia-errorForeground);
+}
+
+.krafto-workspace-frame {
+    width: 100%;
+    min-height: 0;
+    flex: 1 1 auto;
+    border: 0;
+}

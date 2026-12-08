@@ -3,15 +3,36 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24 <25"
+  },
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "export": "npm run build && node scripts/export-standalone.mjs"
+    "export": "npm run build && node scripts/export-standalone.mjs",
+    "setup:platform": "yarn --cwd platform install --frozen-lockfile",
+    "setup:source": "git submodule update --init --recursive --depth 1",
+    "build:contracts": "npm run build --workspace @krafto/contracts",
+    "build:foundation": "npm run build:contracts && npm run build --workspace @krafto/service && npm run build --workspace @krafto/mobile",
+    "build:web": "npm run build:foundation && yarn --cwd platform build:web",
+    "build:electron": "npm run build:foundation && yarn --cwd platform build:desktop",
+    "dev:web": "node scripts/start-platform.mjs web",
+    "dev:electron": "node scripts/start-platform.mjs electron",
+    "dev:mobile": "node scripts/start-platform.mjs mobile",
+    "dev:service": "npm run build:contracts && npm run dev --workspace @krafto/service",
+    "test:service": "npm run build:contracts && npm run test --workspace @krafto/service",
+    "test:platform": "node tests/platform/smoke.cjs"
   },
   "devDependencies": {
     "typescript": "^7.0.2",
-    "vite": "^8.3.8"
+    "vite": "^8.3.8",
+    "yarn": "1.22.22",
+    "playwright-core": "1.65.1"
   },
   "dependencies": {
     "@fontsource/geologica": "5.3.0",

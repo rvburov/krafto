@@ -1,0 +1,3 @@
+[submodule "vendor/theia"]
+	path = vendor/theia
+	url = https://github.com/eclipse-theia/theia.git
