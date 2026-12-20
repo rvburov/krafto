@@ -1,0 +1,55 @@
+{
+  "name": "krafto-theme",
+  "displayName": "Krafto Theme",
+  "description": "A charcoal workspace theme for Krafto.",
+  "version": "0.1.0",
+  "publisher": "krafto",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.149.0"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "id": "Krafto Dark",
+        "label": "Krafto Dark",
+        "uiTheme": "vs-dark",
+        "path": "./krafto-dark-color-theme.json"
+      }
+    ],
+    "configurationDefaults": {
+      "workbench.colorTheme": "Krafto Dark",
+      "workbench.experimental.modernUI": true,
+      "workbench.experimental.modernUIEditorTabStyle": "connected",
+      "window.density.layout": "default",
+      "workbench.sizeCustomizations": {
+        "panels.cornerRadius": 8,
+        "panels.spacing": 4
+      },
+      "window.commandCenter": true,
+      "workbench.layoutControl.enabled": true,
+      "workbench.activityBar.location": "default",
+      "workbench.activityBar.compact": true,
+      "workbench.sideBar.location": "left",
+      "workbench.secondarySideBar.defaultVisibility": "visible",
+      "workbench.secondarySideBar.showLabels": true,
+      "workbench.panel.defaultLocation": "bottom",
+      "workbench.panel.opensMaximized": "never",
+      "workbench.statusBar.visible": true,
+      "workbench.startupEditor": "none",
+      "chat.disableAIFeatures": true,
+      "chat.copilotCliCommand.enabled": false,
+      "workbench.editor.showTabs": "multiple",
+      "breadcrumbs.enabled": true,
+      "editor.minimap.enabled": true,
+      "editor.fontSize": 15,
+      "editor.lineHeight": 21,
+      "[markdown]": { "editor.wordWrap": "on" },
+      "terminal.integrated.fontSize": 13,
+      "workbench.layoutControl.type": "both"
+    }
+  }
+}

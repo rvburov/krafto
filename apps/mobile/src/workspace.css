@@ -1,0 +1,155 @@
+/* Workbench mode uses the quiet surfaces and green accents of the Krafto mockup. */
+.workspace-embedded {
+  --surface: #fcfcfb;
+  --soft: #e9efe7;
+  --line: #d9e1d7;
+  --line-strong: #c3cec1;
+  --accent-soft: #dcece1;
+  --user-message: #e9efe7;
+  --edge: clamp(14px, 4.5vw, 38px);
+  --text-inset: max(var(--edge), calc((100% - 720px) / 2));
+  --hit: 38px;
+}
+
+.workspace-embedded .topbar {
+  min-height: 54px;
+  padding: 5px var(--edge);
+}
+
+.workspace-embedded .topbar-heading h1 {
+  font-size: 1rem;
+}
+
+.workspace-embedded .view:not(.detail) {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(14px, 4vw, 26px) var(--text-inset);
+}
+
+.workspace-embedded .view:not(.detail) > * {
+  flex: none;
+}
+
+.workspace-embedded .view-title {
+  margin-bottom: 16px;
+}
+
+.workspace-embedded .view-title h1 {
+  font-size: clamp(1.15rem, 4vw, 1.45rem);
+}
+
+.workspace-embedded .primary-button,
+.workspace-embedded .secondary-button {
+  border-radius: 999px;
+}
+
+.workspace-embedded .view:not(.detail) > .empty-state {
+  flex: 1 0 auto;
+  min-height: 176px;
+}
+
+.workspace-embedded .empty-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+}
+
+.workspace-embedded .empty-state > .primary-button {
+  margin-top: 7px;
+}
+
+.workspace-embedded .chat-row {
+  border-radius: 14px;
+  min-height: 56px;
+  padding: 7px 10px;
+}
+
+.workspace-embedded .chat-row .row-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+}
+
+.workspace-embedded .messages {
+  padding: clamp(14px, 3vw, 28px) var(--text-inset);
+}
+
+.workspace-embedded .message p {
+  padding: 10px 13px;
+  border-radius: 16px;
+  background: var(--user-message);
+  font-size: .9rem;
+}
+
+.workspace-embedded .message time {
+  padding-right: 3px;
+}
+
+.workspace-embedded .compose {
+  padding: 8px var(--text-inset) clamp(10px, 3vw, 23px);
+  border-top: 0;
+}
+
+.workspace-embedded .compose > :is(.quiet-note, .error-text) {
+  margin: 0 8px 7px;
+}
+
+.workspace-embedded .composer {
+  padding: 5px;
+  border-radius: 22px;
+  box-shadow: 0 0 14px rgb(16 21 17 / .07), 0 0 2px rgb(16 21 17 / .04);
+}
+
+.workspace-embedded .composer textarea {
+  padding: 9px 10px;
+  font-size: .9rem;
+}
+
+.workspace-embedded .send-button.icon-button {
+  background: var(--accent);
+}
+
+.workspace-embedded .send-button.icon-button:hover:not(:disabled) {
+  background: var(--accent-deep);
+}
+
+@media (max-height: 400px) {
+  .workspace-embedded .topbar {
+    min-height: 44px;
+  }
+
+  .workspace-embedded .compose {
+    padding-bottom: 9px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:has(.workspace-embedded) {
+    color-scheme: dark;
+    --canvas: #101612;
+    --surface: #191f1b;
+    --soft: #27332a;
+    --line: #323e35;
+    --line-strong: #415047;
+    --ink: #edf1ed;
+    --muted: #b8c1ba;
+    --accent: #21744f;
+    --accent-deep: #1c6444;
+    --accent-soft: #223a2c;
+    --danger: #f07a7a;
+    --danger-soft: #3a1b1b;
+  }
+
+  .workspace-embedded {
+    --surface: #191f1b;
+    --soft: #27332a;
+    --line: #323e35;
+    --line-strong: #415047;
+    --accent-soft: #223a2c;
+    --user-message: #242826;
+  }
+
+  .workspace-embedded :is(a, .empty-icon, .row-icon) {
+    color: #7fdcb3;
+  }
+}

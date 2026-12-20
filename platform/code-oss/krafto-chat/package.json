@@ -1,0 +1,45 @@
+{
+  "name": "krafto-chat",
+  "displayName": "Krafto Chat",
+  "description": "Чаты Krafto в рабочей области Code - OSS.",
+  "version": "0.1.0",
+  "publisher": "krafto",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.149.0"
+  },
+  "main": "./extension.cjs",
+  "extensionKind": ["workspace"],
+  "activationEvents": ["onStartupFinished"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": true }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "krafto.chat.open",
+        "title": "Открыть чат",
+        "category": "Krafto"
+      }
+    ],
+    "viewsContainers": {
+      "secondarySidebar": [
+        {
+          "id": "krafto-chat-sidebar",
+          "title": "Krafto",
+          "icon": "chat.svg"
+        }
+      ]
+    },
+    "views": {
+      "krafto-chat-sidebar": [
+        {
+          "type": "webview",
+          "id": "krafto.chat",
+          "name": "Чат Krafto",
+          "icon": "chat.svg"
+        }
+      ]
+    }
+  }
+}

@@ -3,6 +3,7 @@ import { request as httpsRequest } from 'node:https';
 import { BackendApplicationContribution } from '@theia/core/lib/node';
 import type { Application } from '@theia/core/shared/express';
 import { ContainerModule, injectable } from '@theia/core/shared/inversify';
+import { gatewayOriginAllowed, publicOrigin } from './gateway-origin.js';
 
 @injectable()
 class KraftoGateway implements BackendApplicationContribution {
@@ -12,13 +13,14 @@ class KraftoGateway implements BackendApplicationContribution {
             || target.pathname !== '/' || target.search || target.hash) {
             throw new Error('KRAFTO_SERVICE_URL must be an HTTP(S) origin without credentials or a path.');
         }
+        const externalOrigin = publicOrigin(process.env.KRAFTO_PUBLIC_ORIGIN);
         const request = target.protocol === 'https:' ? httpsRequest : httpRequest;
 
         app.use('/krafto-gateway', (incoming, outgoing) => {
             const origin = incoming.headers.origin;
             const crossSite = ['cross-site', 'same-site'].includes(incoming.get('sec-fetch-site') ?? '');
             const readOnly = ['GET', 'HEAD'].includes(incoming.method);
-            if ((!readOnly && crossSite) || (origin && !sameOriginHost(origin, incoming.headers.host, incoming.protocol))) {
+            if ((!readOnly && crossSite) || (origin && !gatewayOriginAllowed(origin, incoming.headers.host, incoming.protocol, externalOrigin))) {
                 outgoing.status(403).json({ error: 'Запрос должен исходить из рабочей области Krafto.' });
                 return;
             }
@@ -75,15 +77,6 @@ class KraftoGateway implements BackendApplicationContribution {
                 incoming.pipe(upstream);
             }
         });
-    }
-}
-
-function sameOriginHost(origin: string, host: string | undefined, protocol: string): boolean {
-    try {
-        const url = new URL(origin);
-        return url.protocol === protocol + ':' && url.host === host;
-    } catch {
-        return false;
     }
 }
 

@@ -1,5 +1,51 @@
 # Разработка Krafto
 
+## Code - OSS
+
+Полное дерево официального Code - OSS хранится в submodule `vendor/vscode`
+на теге **1.149.0**, коммит `fd90a6deb021003d28f232fd2199a70348aa3d28`.
+Тему и чат Krafto устанавливаем в каталог встроенных расширений при упаковке.
+Для сборки на сервере используйте ограниченный Docker builder из [deploy/README.md](../deploy/README.md).
+
+Для нативной сборки на рабочем компьютере нужны Node.js **24.22.3**,
+pnpm **12.16.0** и [инструменты сборки Code - OSS](https://github.com/microsoft/vscode/wiki/How-to-Contribute).
+
+```bash
+git submodule update --init --recursive
+npm ci
+npm run setup:platform
+
+npm run build:web
+npm run dev:web
+```
+
+Веб-лаунчер слушает loopback на порту 3001. Code - OSS печатает ссылку
+с токеном, по которой открывается IDE. Для Electron используйте
+`npm run build:electron` и `npm run dev:electron`. Артефакты upstream
+собираются под платформу и архитектуру компьютера и размещаются в `vendor/`.
+`KRAFTO_WORKSPACE` указывает папку для открытия. Оба лаунчера запускают
+сервис чатов с данными в каталоге `KRAFTO_DATA_DIR` из `.env`.
+
+- `platform/code-oss/krafto-theme` задаёт тему, настройки Modern UI и размер панелей.
+- `platform/code-oss/krafto-chat` добавляет чат в Secondary Side Bar. Встроенный
+  клиент собирается из `apps/mobile`. Webview отправляет запросы через
+  хост расширений к локальному сервису Krafto.
+- `npm run dev:mobile` запускает мобильный клиент. Чат в IDE и PWA
+  работает с одним HTTP API и форматом данных.
+- `npm run test:platform` проверяет запущенный Docker-вариант в Chromium.
+  Параметры локального шлюза описаны в документации сервера.
+
+Файлы и миникарта доступны в штатном редакторе Code - OSS. Значок Explorer
+открывает дерево проекта слева. Команда **Terminal → New Terminal** открывает
+настоящий терминал. Code - OSS может запросить доверие рабочей папке при
+первом запуске терминала. Положение представлений и размеры панелей управляются
+нативной раскладкой Code - OSS. Исполнение агентов и SSH остаются в roadmap.
+
+Лицензия и уведомления upstream включаются в официальный артефакт сборки.
+[Исходники Code - OSS 1.149.0](https://github.com/microsoft/vscode/tree/1.149.0).
+
+## Прежняя платформа Theia
+
 Основа разделена на Theia IDE для браузера и Electron, общий сервис Krafto и мобильный PWA. Прежний интерактивный макет сохранён в корневом `src/` и `docs/preview/` как референс интерфейса.
 
 ## Структура
@@ -51,7 +97,7 @@ Theia закреплена на **1.77.1**, исходный коммит **b08c
 git clone --recurse-submodules https://github.com/rvburov/Krafto.git
 cd Krafto
 npm ci
-npm run setup:platform
+npm run setup:theia
 ```
 
 В уже существующем клоне исходники upstream можно получить отдельно:
@@ -60,26 +106,26 @@ npm run setup:platform
 npm run setup:source
 ```
 
-`npm run setup:platform` устанавливает отдельное дерево зависимостей Theia по `platform/yarn.lock`. Корневые приложения используют `package-lock.json`. Не запускайте `npm install` внутри `platform/`.
+`npm run setup:theia` устанавливает отдельное дерево зависимостей Theia по `platform/yarn.lock`. Корневые приложения используют `package-lock.json`. Не запускайте `npm install` внутри `platform/`.
 
 ## Браузерная IDE
 
 ```sh
-npm run build:web
-npm run dev:web
+npm run build:theia-web
+npm run dev:theia-web
 ```
 
 По умолчанию IDE запускается на `http://127.0.0.1:3001`, общий сервис и PWA — на `http://127.0.0.1:4317`.
 
-Команда `dev:web` собирает общий сервис и PWA, запускает сервис и Theia. При первом запуске недостающая сборка IDE создаётся автоматически. Чтобы остановить запущенные этой командой процессы, нажмите Ctrl+C.
+Команда `dev:theia-web` собирает общий сервис и PWA, запускает сервис и Theia. При первом запуске недостающая сборка IDE создаётся автоматически. Чтобы остановить запущенные этой командой процессы, нажмите Ctrl+C.
 
-В панели Krafto доступны чат, агенты и подключения. Встроенный proxy `/krafto-gateway/` обращается к общему сервису с backend Theia. Благодаря этому браузер и Electron используют те же чаты, что и PWA.
+В рабочей области Krafto слева открывается дерево проекта, а в центре — чат. Щелчок по файлу открывает Monaco справа. Кнопка «Терминал» внизу чата показывает или скрывает нижнюю панель, сохраняя запущенную сессию. Потяните за разделитель между карточками, чтобы изменить размер, или перетащите вкладку к другому краю рабочей области. Меню «Расположение» переносит чат относительно редактора, файлы между боковыми панелями и терминал между нижней и правой панелями. Theia восстанавливает раскладку после перезагрузки. В панели чата также доступны агенты и подключения. Встроенный proxy `/krafto-gateway/` обращается к общему сервису с backend Theia. Благодаря этому браузер и Electron используют те же чаты, что и PWA.
 
 ## Electron
 
 ```sh
-npm run build:electron
-npm run dev:electron
+npm run build:theia-electron
+npm run dev:theia-electron
 ```
 
 Это запуск приложения для разработки. Подписанные установщики `.exe`, `.dmg`, `.deb` и публикация в магазинах в эту основу не включены.
@@ -105,7 +151,7 @@ Service worker кэширует только файлы оболочки. При
 
 ## Конфигурация и данные
 
-Скопируйте `.env.example` в `.env`, если нужно изменить параметры запуска. Лаунчеры `dev:web`, `dev:electron`, `dev:mobile` загружают `.env` из корня.
+Скопируйте `.env.example` в `.env`, если нужно изменить параметры запуска. Лаунчеры `dev:theia-web`, `dev:theia-electron`, `dev:mobile` загружают `.env` из корня.
 
 | Переменная | Значение по умолчанию | Назначение |
 | --- | --- | --- |
@@ -134,13 +180,13 @@ npm run build
 При запущенных IDE и сервисе:
 
 ```sh
-npm run test:platform -- web mobile
+npm run test:theia -- web mobile
 ```
 
 Для Electron после его сборки и остановки браузерного backend оставьте общий сервис запущенным отдельно (`npm run start --workspace @krafto/service`), затем:
 
 ```sh
-npm run test:platform -- desktop
+npm run test:theia -- desktop
 ```
 
 Для системного Chromium задайте `CHROMIUM_EXECUTABLE` (например, `/usr/bin/chromium` в проверенной Linux-среде). Без этой переменной Playwright ожидает совместимую сборку Chromium в своём кэше. Runner проверяет реальный редактор и PTY во временном рабочем каталоге и удаляет только созданные им тестовые чаты. Для Linux headless-проверки Electron требуется отдельный графический display. Дополнительные адреса: `KRAFTO_WEB_URL`, `KRAFTO_MOBILE_URL`, `KRAFTO_ELECTRON_EXECUTABLE`. Для тестов используйте сервис с отдельным временным `KRAFTO_DATA_DIR`.
@@ -153,7 +199,7 @@ npm run test:platform -- desktop
 - Общие типы — `packages/contracts`.
 - Исходники движка и его документация — `vendor/theia`.
 
-После изменения расширения или состава IDE пересоберите соответствующий target через `npm run build:web` либо `npm run build:electron`. В режиме `dev:mobile` Vite обновляет мобильный клиент автоматически; для встроенной production-панели пересоберите PWA через `npm run build:foundation`.
+После изменения расширения или состава IDE пересоберите соответствующий target через `npm run build:theia-web` либо `npm run build:theia-electron`. В режиме `dev:mobile` Vite обновляет мобильный клиент автоматически; для встроенной production-панели пересоберите PWA через `npm run build:foundation`.
 
 Изменения интерфейса и продуктовых сценариев сначала размещайте в собственном расширении Krafto. Если потребуется менять ядро, заведите отдельный fork Theia, сохраните связь с upstream и обновите URL/коммит submodule согласованно с версиями пакетов.
 
@@ -177,3 +223,7 @@ Microsoft Marketplace и проприетарные Remote Development-комп�
 Скриншоты: [Web](platform/images/Krafto-web.png), [Electron](platform/images/Krafto-desktop.png), [Mobile](platform/images/Krafto-mobile.png).
 
 Физические устройства iOS/Android, сборки Windows/macOS, подписанные установщики и production-развёртывание не проверялись. PWA является мобильным клиентом; отдельных нативных приложений iOS/Android здесь нет.
+
+## Подготовка серверного запуска
+
+Для однопользовательской Web IDE на `krafto.duckdns.org` подготовлены Docker-образ, ограничение ресурсов, постоянные тома и шлюз с паролем. Порядок сборки, локальной проверки и отдельной согласованной выкладки: [deploy/README.md](../deploy/README.md). Node.js устанавливается в образ, а не на сервер. Публичный доступ нельзя включать без шлюза: терминал исполняет команды внутри рабочего контейнера.

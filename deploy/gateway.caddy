@@ -1,0 +1,54 @@
+{
+    admin off
+    auto_https off
+}
+:8080 {
+    @foreignOrigin {
+        header Origin *
+        not header Origin {$KRAFTO_PUBLIC_ORIGIN}
+    }
+    @foreignRequest {
+        header_regexp Sec-Fetch-Site ^(cross-site|same-site)$
+        not {
+            method GET
+            path /
+            header Sec-Fetch-Mode navigate
+            header Sec-Fetch-Dest document
+        }
+    }
+    @ideAssets path_regexp ^/([^/]+/)?static/
+    @kraftoGateway path /krafto-gateway
+    route {
+        respond @foreignOrigin 403
+        respond @foreignRequest 403
+        basic_auth {
+            {$KRAFTO_AUTH_USER} {$KRAFTO_AUTH_HASH}
+        }
+        header {
+            -Server
+            X-Content-Type-Options nosniff
+            Referrer-Policy no-referrer
+            X-Frame-Options SAMEORIGIN
+            Cache-Control "no-store"
+        }
+        encode @ideAssets {
+            zstd fastest
+            gzip 1
+        }
+        redir @kraftoGateway /krafto-gateway/ 308
+        handle_path /krafto-gateway/* {
+            reverse_proxy unix//run/krafto/service.sock {
+                header_up Host 127.0.0.1:4317
+                header_up -Authorization
+                header_up -Cookie
+            }
+        }
+        handle {
+            reverse_proxy app:3001 {
+                header_up -Authorization
+                header_up -X-Original-Host
+                header_up -X-Forwarded-Port
+            }
+        }
+    }
+}

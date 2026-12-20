@@ -1,0 +1,6 @@
+services:
+  app:
+    restart: "no"
+  gateway:
+    restart: "no"
+    ports: ["127.0.0.1:18080:8080"]

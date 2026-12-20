@@ -1,0 +1,9 @@
+krafto.duckdns.org {
+    header {
+        Strict-Transport-Security "max-age=31536000"
+        -Server
+        -Via
+        defer
+    }
+    reverse_proxy krafto:8080
+}

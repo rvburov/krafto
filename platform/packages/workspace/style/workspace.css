@@ -1,46 +1,340 @@
-.krafto-workspace-panel {
-    display: flex;
-    flex: 1;
-    min-width: 220px;
-    min-height: 0;
-    flex-direction: column;
-    background: var(--theia-sideBar-background);
+/* Shared color and shape for the native Theia panels and the Krafto controls. */
+.krafto-shell {
+    --krafto-shell-radius: 15px;
+    --krafto-shell-canvas: var(--theia-editor-background);
+    --krafto-shell-surface: var(--theia-sideBar-background);
+    --krafto-shell-header: var(--theia-editorGroupHeader-tabsBackground);
+    --krafto-shell-line: var(--theia-sideBar-border, var(--theia-panel-border));
+    --krafto-shell-text: var(--theia-foreground);
+    --krafto-shell-accent: var(--theia-textLink-foreground);
+    --krafto-shell-accent-soft: var(--theia-list-hoverBackground);
+    --krafto-shell-hover: var(--theia-list-hoverBackground);
+    color: var(--krafto-shell-text);
+    background: var(--krafto-shell-canvas);
 }
 
-.krafto-workspace-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 3px;
-    padding: 6px;
-    border-bottom: 1px solid var(--theia-sideBar-border);
+.theia-light .krafto-shell,
+.theia-dark .krafto-shell {
+    --theia-sideBar-background: var(--krafto-shell-surface);
+    --theia-sideBar-border: var(--krafto-shell-line);
+    --theia-sideBar-foreground: var(--krafto-shell-text);
+    --theia-sideBarSectionHeader-background: var(--krafto-shell-header);
+    --theia-sideBarSectionHeader-border: var(--krafto-shell-line);
+    --theia-list-hoverBackground: var(--krafto-shell-hover);
+    --theia-list-activeSelectionBackground: var(--krafto-shell-accent-soft);
+    --theia-list-activeSelectionForeground: var(--krafto-shell-text);
+    --theia-list-inactiveSelectionBackground: var(--krafto-shell-hover);
+    --theia-activityBar-background: var(--krafto-shell-canvas);
+    --theia-activityBar-activeBackground: var(--krafto-shell-accent-soft);
+    --theia-activityBar-activeBorder: var(--krafto-shell-accent);
+    --theia-activityBar-foreground: var(--krafto-shell-accent);
+    --theia-activityBar-border: transparent;
+    --theia-editorGroupHeader-tabsBackground: var(--krafto-shell-header);
+    --theia-editorGroupHeader-tabsBorder: var(--krafto-shell-line);
+    --theia-editorGroup-border: var(--krafto-shell-line);
+    --theia-panel-background: var(--krafto-shell-surface);
+    --theia-panel-border: var(--krafto-shell-line);
+    --theia-panelTitle-activeBorder: var(--krafto-shell-accent);
+    --theia-statusBar-background: var(--krafto-shell-canvas);
+    --theia-statusBar-noFolderBackground: var(--krafto-shell-canvas);
+    --theia-statusBar-foreground: var(--krafto-shell-text);
+    --theia-statusBar-noFolderForeground: var(--krafto-shell-text);
+    --theia-statusBar-border: transparent;
+    --theia-statusBar-noFolderBorder: transparent;
+    --theia-titleBar-activeBackground: var(--krafto-shell-canvas);
+    --theia-titleBar-inactiveBackground: var(--krafto-shell-canvas);
+    --theia-titleBar-border: var(--krafto-shell-line);
+    --theia-sash-hoverBorder: var(--krafto-shell-accent);
+    --theia-sash-activeBorder: var(--krafto-shell-accent);
+    --theia-editorGroup-dropBackground: var(--krafto-shell-accent-soft);
+    --theia-panel-dropBackground: var(--krafto-shell-accent-soft);
 }
 
-.krafto-workspace-tabs button,
-.krafto-workspace-status button {
-    padding: 5px 7px;
-    color: var(--theia-foreground);
+.theia-light .krafto-shell {
+    --krafto-shell-canvas: #eef2ec;
+    --krafto-shell-surface: #fcfcfb;
+    --krafto-shell-header: #f7f9f6;
+    --krafto-shell-line: #d9e1d7;
+    --krafto-shell-text: #202822;
+    --krafto-shell-accent: #14684a;
+    --krafto-shell-accent-soft: #dcece1;
+    --krafto-shell-hover: #e9efe7;
+}
+
+.theia-dark .krafto-shell {
+    --krafto-shell-canvas: #101612;
+    --krafto-shell-surface: #191f1b;
+    --krafto-shell-header: #1e2520;
+    --krafto-shell-line: #323e35;
+    --krafto-shell-text: #e6ede7;
+    --krafto-shell-accent: #93d7b2;
+    --krafto-shell-accent-soft: #223a2c;
+    --krafto-shell-hover: #27332a;
+}
+
+.krafto-shell #theia-top-panel {
+    padding-inline: 12px;
+    border-color: var(--krafto-shell-line);
+    background: var(--krafto-shell-canvas);
+}
+
+.krafto-shell #theia-left-right-split-panel {
+    padding: 10px 12px 8px;
+    background: var(--krafto-shell-canvas);
+}
+
+.krafto-shell :is(#theia-main-content-panel, #theia-bottom-content-panel) {
     background: transparent;
     border: 0;
-    border-radius: 5px;
+}
+
+.krafto-shell :is(#theia-left-content-panel, #theia-right-content-panel) > .lm-BoxPanel {
+    overflow: hidden;
+    border-radius: var(--krafto-shell-radius);
+    outline: 1px solid var(--krafto-shell-line);
+    outline-offset: -1px;
+    background: var(--krafto-shell-surface);
+}
+
+.krafto-shell .theia-sidepanel-toolbar {
+    box-shadow: inset 0 -1px var(--krafto-shell-line);
+    background: var(--krafto-shell-header);
+}
+
+/* Lumino gives each dock group a tab bar and a separate content widget. */
+.krafto-shell :is(#theia-main-content-panel, #theia-bottom-content-panel) > .lm-TabBar {
+    border: 0;
+    border-radius: var(--krafto-shell-radius) var(--krafto-shell-radius) 0 0;
+    outline: 1px solid var(--krafto-shell-line);
+    outline-offset: -1px;
+    background: var(--krafto-shell-header);
+}
+
+.krafto-shell :is(#theia-main-content-panel, #theia-bottom-content-panel) > .lm-DockPanel-widget {
+    overflow: clip;
+    border-radius: 0 0 var(--krafto-shell-radius) var(--krafto-shell-radius);
+    outline: 1px solid var(--krafto-shell-line);
+    outline-offset: -1px;
+    background: var(--krafto-shell-surface);
+}
+
+.krafto-shell :is(#theia-main-content-panel, #theia-bottom-content-panel) > .lm-TabBar .lm-TabBar-tab {
+    border-color: transparent;
+    border-radius: 9px 9px 0 0;
+    cursor: grab;
+    background: transparent;
+}
+
+.krafto-shell :is(#theia-main-content-panel, #theia-bottom-content-panel) > .lm-TabBar .lm-TabBar-tab:hover {
+    background: var(--krafto-shell-hover);
+}
+
+.krafto-shell :is(#theia-main-content-panel, #theia-bottom-content-panel) > .lm-TabBar .lm-TabBar-tab.lm-mod-current {
+    color: var(--krafto-shell-text);
+    box-shadow: inset 0 -2px var(--krafto-shell-accent);
+    background: var(--krafto-shell-accent-soft);
+}
+
+.krafto-shell .theia-app-sides .lm-TabBar-tab {
+    margin-inline: 4px;
+    border-radius: 9px;
+}
+
+.krafto-shell .theia-app-sides .lm-TabBar-tabIcon {
+    width: 100%;
+}
+
+.krafto-shell .theia-app-sides .lm-TabBar-tab.lm-mod-current {
+    box-shadow: none;
+}
+
+/* A visible grip in each pane gap. Native sash hit targets are unchanged. */
+.krafto-shell :is(#theia-main-content-panel, #theia-bottom-content-panel) > .lm-DockPanel-handle {
+    border-color: transparent;
+}
+
+.krafto-shell :is(
+    #theia-left-right-split-panel > .lm-SplitPanel-handle,
+    #theia-bottom-split-panel > .lm-SplitPanel-handle,
+    #theia-main-content-panel > .lm-DockPanel-handle,
+    #theia-bottom-content-panel > .lm-DockPanel-handle
+)::before {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    inline-size: 2px;
+    block-size: 24px;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--krafto-shell-accent) var(--krafto-grip-strength, 27%), transparent);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    content: "";
+}
+
+.krafto-shell :is(
+    #theia-bottom-split-panel > .lm-SplitPanel-handle,
+    #theia-main-content-panel > .lm-DockPanel-handle[data-orientation="vertical"],
+    #theia-bottom-content-panel > .lm-DockPanel-handle[data-orientation="vertical"]
+)::before {
+    inline-size: 24px;
+    block-size: 2px;
+}
+
+.krafto-shell :is(.lm-SplitPanel-handle, .lm-DockPanel-handle):is(:hover, :active) {
+    --krafto-grip-strength: 100%;
+}
+
+.krafto-frame-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-block-size: 42px;
+    padding: 5px 12px;
+    color: var(--krafto-shell-text);
+    background: var(--krafto-shell-canvas);
+}
+
+.krafto-brand {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 650;
+    letter-spacing: -.015em;
+}
+
+.krafto-brand-mark {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 28px;
+    block-size: 28px;
+    border-radius: 9px;
+    color: #fff;
+    background: #14684a;
+}
+
+.krafto-brand-mark :is(svg, .codicon) {
+    inline-size: 16px;
+    block-size: 16px;
+    font-size: 16px;
+}
+
+.krafto-layout-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-inline-start: auto;
+}
+
+.krafto-layout-menu {
+    display: inline-flex;
+    align-items: center;
+    max-inline-size: min(50vw, 220px);
+    min-block-size: 30px;
+    padding: 4px 9px;
+    border: 1px solid var(--krafto-shell-line);
+    border-radius: 9px;
+    color: var(--krafto-shell-text);
+    background: var(--krafto-shell-surface);
     font: inherit;
     cursor: pointer;
 }
 
-.krafto-workspace-tabs button[aria-pressed="true"],
+.krafto-layout-menu:hover:not(:disabled) {
+    background: var(--krafto-shell-hover);
+}
+
+.krafto-layout-menu:disabled {
+    opacity: .55;
+    cursor: default;
+}
+
+.krafto-layout-menu:focus-visible {
+    outline: 2px solid var(--theia-focusBorder);
+    outline-offset: 1px;
+}
+
+.krafto-workspace-panel {
+    display: flex;
+    min-width: 220px;
+    min-height: 0;
+    flex-direction: column;
+    color: var(--krafto-shell-text);
+    background: var(--krafto-shell-surface);
+}
+
+.krafto-workspace-tabs,
+.krafto-workspace-footer {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 4px;
+    padding: 7px 12px;
+}
+
+.krafto-workspace-tabs {
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--krafto-shell-line);
+}
+
+.krafto-workspace-footer {
+    border-top: 1px solid var(--krafto-shell-line);
+}
+
+.krafto-workspace-tabs button,
+.krafto-terminal-toggle,
+.krafto-workspace-status button {
+    padding: 5px 10px;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    border-radius: 99px;
+    font: inherit;
+    cursor: pointer;
+}
+
+.krafto-terminal-toggle {
+    display: inline-flex;
+    gap: 7px;
+    align-items: center;
+}
+
 .krafto-workspace-tabs button:hover,
+.krafto-terminal-toggle:hover,
 .krafto-workspace-status button:hover {
-    background: var(--theia-list-hoverBackground);
+    background: var(--krafto-shell-hover);
+}
+
+.krafto-workspace-tabs button[aria-pressed="true"],
+.krafto-terminal-toggle[aria-pressed="true"] {
+    color: var(--krafto-shell-accent);
+    background: var(--krafto-shell-accent-soft);
+    font-weight: 600;
+}
+
+.krafto-workspace-panel button:focus-visible {
+    outline: 2px solid var(--theia-focusBorder);
+    outline-offset: 1px;
 }
 
 .krafto-workspace-status {
     margin: 0;
-    padding: 0 6px;
+    padding: 3px 12px;
     color: var(--theia-errorForeground);
 }
 
 .krafto-workspace-frame {
+    display: block;
     width: 100%;
     min-height: 0;
     flex: 1 1 auto;
     border: 0;
+}
+
+.theia-light .krafto-shell {
+    color-scheme: light;
+}
+
+.theia-dark .krafto-shell {
+    color-scheme: dark;
 }

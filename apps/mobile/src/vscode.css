@@ -1,0 +1,78 @@
+:root.code-oss-chat {
+  color-scheme: light dark;
+  font: var(--vscode-font-weight, 400) var(--vscode-font-size, 13px)/1.45 var(--vscode-font-family, system-ui);
+  --title-font: var(--vscode-font-family, system-ui);
+  --canvas: var(--vscode-sideBar-background, var(--vscode-editor-background));
+  --surface: var(--canvas);
+  --soft: var(--vscode-list-hoverBackground);
+  --line: var(--vscode-sideBar-border, var(--vscode-widget-border, transparent));
+  --line-strong: var(--vscode-input-border, var(--vscode-widget-border, var(--vscode-descriptionForeground)));
+  --ink: var(--vscode-sideBar-foreground, var(--vscode-editor-foreground));
+  --muted: var(--vscode-descriptionForeground);
+  --accent: var(--vscode-button-background);
+  --accent-deep: var(--vscode-button-hoverBackground);
+  --accent-soft: var(--vscode-list-inactiveSelectionBackground);
+  --danger: var(--vscode-errorForeground);
+  --danger-soft: var(--vscode-inputValidation-errorBackground, var(--surface));
+  --hit: 32px;
+}
+
+.code-oss-chat body {
+  padding: 0;
+}
+
+.code-oss-chat body.vscode-light,
+.code-oss-chat body.vscode-high-contrast-light {
+  color-scheme: light;
+}
+
+.code-oss-chat body.vscode-dark,
+.code-oss-chat body.vscode-high-contrast:not(.vscode-high-contrast-light) {
+  color-scheme: dark;
+}
+
+.code-oss-chat .workspace-embedded {
+  --surface: var(--canvas);
+  --soft: var(--vscode-list-hoverBackground);
+  --line: var(--vscode-sideBar-border, var(--vscode-widget-border, transparent));
+  --line-strong: var(--vscode-input-border, var(--vscode-widget-border, var(--vscode-descriptionForeground)));
+  --accent-soft: var(--vscode-list-inactiveSelectionBackground);
+  --user-message: var(--vscode-chat-requestBackground, var(--accent-soft));
+  --edge: 12px;
+  --hit: 32px;
+}
+
+.code-oss-chat .workspace-embedded :is(.primary-button, .secondary-button, .chat-row, .composer) {
+  border-radius: 6px;
+}
+
+.code-oss-chat .workspace-embedded :is(.primary-button, .send-button) {
+  color: var(--vscode-button-foreground);
+}
+
+.code-oss-chat .workspace-embedded :is(a, .empty-icon, .row-icon) {
+  color: var(--vscode-textLink-foreground);
+}
+
+.code-oss-chat .workspace-embedded .empty-icon {
+  color: var(--muted);
+  background: transparent;
+}
+
+.code-oss-chat .workspace-embedded .composer {
+  background: var(--vscode-input-background, var(--surface));
+  border-color: var(--line-strong);
+  box-shadow: none;
+}
+
+.code-oss-chat .workspace-embedded .composer:focus-within {
+  border-color: var(--vscode-focusBorder);
+}
+
+.code-oss-chat .workspace-embedded .composer textarea {
+  color: var(--vscode-input-foreground, var(--ink));
+}
+
+.code-oss-chat .notice.error {
+  border-color: var(--vscode-inputValidation-errorBorder, var(--line-strong));
+}

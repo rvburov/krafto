@@ -4,7 +4,10 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@theia/core": "1.77.1"
+    "@theia/core": "1.77.1",
+    "@theia/editor": "1.77.1",
+    "@theia/navigator": "1.77.1",
+    "@theia/terminal": "1.77.1"
   },
   "devDependencies": {
     "typescript": "5.9.3"

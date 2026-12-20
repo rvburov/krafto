@@ -3,11 +3,13 @@ import { existsSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { codeOssRuntime } from './code-oss.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 process.chdir(root);
 if (existsSync('.env')) process.loadEnvFile('.env');
 const target = process.argv[2];
+const theia = process.argv[3] === '--theia';
 if (!['web', 'electron', 'mobile'].includes(target)) throw new Error('Expected web, electron or mobile.');
 
 const major = Number(process.versions.node.split('.')[0]);
@@ -15,7 +17,7 @@ if (major !== 24) throw new Error('Use Node.js 24 LTS.');
 
 const npmCli = process.env.npm_execpath;
 const yarnCli = path.join(root, 'node_modules/yarn/bin/yarn.js');
-if (!npmCli || !existsSync(yarnCli)) throw new Error('Run npm ci, then launch with npm run dev:web, dev:electron or dev:mobile.');
+if (!npmCli || (theia && !existsSync(yarnCli))) throw new Error('Run npm ci, then launch with npm run.');
 
 const servicePort = Number(process.env.KRAFTO_PORT ?? '4317');
 if (!Number.isInteger(servicePort) || servicePort < 1 || servicePort > 65535) throw new Error('KRAFTO_PORT must be a valid port.');
@@ -54,8 +56,8 @@ function stop(exitCode = 0) {
   process.exitCode = exitCode;
 }
 
-function launch(script, args, supervise = false) {
-  const child = spawn(process.execPath, [script, ...args], {
+function launchProcess(command, args, supervise = false) {
+  const child = spawn(command, args, {
     cwd: root, env: environment, stdio: 'inherit', detached: process.platform !== 'win32'
   });
   children.add(child);
@@ -70,6 +72,10 @@ function launch(script, args, supervise = false) {
   });
   if (supervise) result.catch(error => { console.error(error.message); stop(1); });
   return result;
+}
+
+function launch(script, args, supervise = false) {
+  return launchProcess(process.execPath, [script, ...args], supervise);
 }
 
 async function checkPort(port, host) {
@@ -100,8 +106,10 @@ try {
   await checkPort(servicePort, environment.KRAFTO_HOST);
   await launch(npmCli, ['run', 'build:foundation']);
   if (stopping) process.exit(0);
-  if (target !== 'mobile') {
-    if (!existsSync('platform/node_modules/@theia/cli')) throw new Error('Run npm run setup:platform first.');
+  const runtime = target !== 'mobile' && !theia ? codeOssRuntime(target) : undefined;
+  if (runtime && !existsSync(runtime.command)) throw new Error(`Run npm run build:${target} first.`);
+  if (target !== 'mobile' && theia) {
+    if (!existsSync('platform/node_modules/@theia/cli')) throw new Error('Run npm run setup:theia first.');
     const entry = target === 'web' ? 'platform/apps/browser/lib/backend/main.js' : 'platform/apps/electron/lib/backend/electron-main.js';
     if (!existsSync(entry)) await launch(yarnCli, ['--cwd', 'platform', target === 'web' ? 'build:web' : 'build:desktop']);
   }
@@ -111,6 +119,13 @@ try {
   console.log(`Krafto PWA and API: ${serviceOrigin}`);
   if (target === 'mobile') {
     launch(npmCli, ['run', 'dev', '--workspace', '@krafto/mobile', '--', '--host', '127.0.0.1'], true);
+  } else if (runtime) {
+    const workspace = path.resolve(process.env.KRAFTO_WORKSPACE ?? root);
+    const profile = path.join(root, '.data/code-oss', target);
+    const args = target === 'web'
+      ? ['--host', '127.0.0.1', '--port', '3001', '--default-folder', workspace, '--server-data-dir', profile]
+      : ['--user-data-dir', profile, workspace];
+    launchProcess(runtime.command, [...runtime.args, ...args], true);
   } else {
     launch(yarnCli, ['--cwd', 'platform', target === 'web' ? 'start:web' : 'start:desktop'], true);
   }

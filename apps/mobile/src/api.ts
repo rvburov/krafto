@@ -1,11 +1,13 @@
 import type { ApiError, Bootstrap, Chat, Connection, CreateChat, CreateConnection, Message, UpdateChat } from '@krafto/contracts';
 
-const baseUrl = new URL('api/', document.baseURI);
+import { vscodeBridge, webviewRequest } from './vscode';
 
 async function request<T>(path: string, method = 'GET', body?: object): Promise<T> {
+  if (vscodeBridge) return webviewRequest<T>(path, method, body);
+
   let response: Response;
   try {
-    response = await fetch(new URL(path, baseUrl), {
+    response = await fetch(new URL(`api/${path}`, document.baseURI), {
       method,
       credentials: 'same-origin',
       cache: 'no-store',

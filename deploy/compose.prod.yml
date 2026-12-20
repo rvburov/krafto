@@ -1,0 +1,9 @@
+services:
+  gateway:
+    networks:
+      ingress:
+        aliases: [krafto]
+networks:
+  ingress:
+    external: true
+    name: caddy-ingress

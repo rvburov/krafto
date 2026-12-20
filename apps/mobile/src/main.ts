@@ -1,7 +1,10 @@
 import type { Bootstrap, Chat, CreateChat, Message } from '@krafto/contracts';
 import { api } from './api';
 import { icon, type Glyph } from './icons';
+import { vscodeBridge } from './vscode';
 import './style.css';
+import './workspace.css';
+import './vscode.css';
 
 const tabs = {
   chats: 'Чаты',
@@ -20,8 +23,28 @@ type InstallPrompt = Event & {
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 const dialog = document.querySelector<HTMLDialogElement>('#app-dialog')!;
-const embedded = new URLSearchParams(location.search).get('embedded') === '1';
+const embedding = new URLSearchParams(location.search).get('embedded');
+const workspace = Boolean(vscodeBridge) || embedding === 'workspace';
+if (vscodeBridge) document.documentElement.classList.add('code-oss-chat');
+const embedded = embedding === '1' || workspace;
+const workspaceDraftsKey = 'krafto.workspace.drafts';
 const drafts = new Map<string, string>();
+if (workspace) {
+  try {
+    const saved: unknown = vscodeBridge
+      ? vscodeBridge.getState()?.drafts
+      : JSON.parse(sessionStorage.getItem(workspaceDraftsKey) ?? '[]');
+    if (Array.isArray(saved)) {
+      for (const entry of saved) {
+        if (Array.isArray(entry) && typeof entry[0] === 'string' && typeof entry[1] === 'string') {
+          drafts.set(entry[0], entry[1]);
+        }
+      }
+    }
+  } catch {
+    // If browser storage is blocked, keep drafts in the current view.
+  }
+}
 const messages = new Map<string, Message[]>();
 const messageErrors = new Map<string, string>();
 const outgoingErrors = new Map<string, string>();
@@ -41,21 +64,43 @@ const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;
 const escape = (text: string) => text.replace(/[&<>"']/g, char => entities[char]);
 const failure = (cause: unknown) => cause instanceof Error ? cause.message : 'Произошла ошибка. Повторите попытку.';
 
+function updateDraft(chatId: string, text = '') {
+  if (text) drafts.set(chatId, text);
+  else drafts.delete(chatId);
+  if (vscodeBridge) saveWebviewState();
+  else if (workspace) {
+    try {
+      sessionStorage.setItem(workspaceDraftsKey, JSON.stringify([...drafts]));
+    } catch {
+      // Draft entry still works without browser storage.
+    }
+  }
+}
+
+function saveWebviewState() {
+  vscodeBridge?.setState({ route, drafts: [...drafts] });
+}
+
 function readRoute(): Route {
   const params = new URLSearchParams(location.search);
-  const candidate = params.get('view');
+  const saved = vscodeBridge?.getState()?.route;
+  const candidate = vscodeBridge ? saved?.view : params.get('view');
   const view = candidate && Object.hasOwn(tabs, candidate) ? candidate as View : 'chats';
-  return { view, chatId: view === 'chats' ? params.get('chat') : null };
+  const chatId = vscodeBridge ? saved?.chatId ?? null : params.get('chat');
+  return { view, chatId: view === 'chats' ? chatId : null };
 }
 
 function navigate(view: View, chatId: string | null = null, replace = false) {
-  const url = new URL(location.href);
-  if (view === 'chats') url.searchParams.delete('view');
-  else url.searchParams.set('view', view);
-  if (chatId) url.searchParams.set('chat', chatId);
-  else url.searchParams.delete('chat');
-  if (url.href !== location.href) history[replace ? 'replaceState' : 'pushState'](null, '', url);
   route = { view, chatId };
+  if (vscodeBridge) saveWebviewState();
+  else {
+    const url = new URL(location.href);
+    if (view === 'chats') url.searchParams.delete('view');
+    else url.searchParams.set('view', view);
+    if (chatId) url.searchParams.set('chat', chatId);
+    else url.searchParams.delete('chat');
+    if (url.href !== location.href) history[replace ? 'replaceState' : 'pushState'](null, '', url);
+  }
   activateRoute(true);
 }
 
@@ -124,7 +169,7 @@ function chatList() {
         <span class="row-content"><strong>${escape(chat.title)}</strong><small>${escape(labelFor(chat))}</small></span>
         ${icon('right')}
       </button></li>
-    `).join('')}</ul>` : emptyState('chats', 'Чатов пока нет', 'Выберите агента и подключение, чтобы создать чат.', newChat)}`;
+    `).join('')}</ul>` : emptyState('chats', 'Чатов пока нет', workspace ? '' : 'Выберите агента и подключение, чтобы создать чат.', newChat)}`;
 }
 
 function agentsView() {
@@ -152,11 +197,12 @@ function connectionsView() {
     </section>`).join('')}</div>`;
 }
 
-function theiaLink() {
+function ideLink() {
   const params = new URLSearchParams(location.search);
   const gateway = location.pathname.lastIndexOf('/krafto-gateway/');
   const local = /^localhost$|^127\.0\.0\.1$|^\[::1\]$/.test(location.hostname);
-  const configured = params.get('theia') || import.meta.env.VITE_KRAFTO_THEIA_URL
+  const configured = params.get('ide') || import.meta.env.VITE_KRAFTO_IDE_URL
+    || params.get('theia') || import.meta.env.VITE_KRAFTO_THEIA_URL
     || (gateway >= 0 ? location.pathname.slice(0, gateway + 1) : local ? `http://${location.hostname}:3001/` : '');
   if (!configured) return '';
   try {
@@ -168,10 +214,10 @@ function theiaLink() {
 }
 
 function filesView() {
-  const url = theiaLink();
+  const url = ideLink();
   return `${viewTitle('Файлы')}
-    ${emptyState('files', 'Рабочая область Theia', 'Файлы и редактор доступны в браузерной или настольной версии Krafto.',
-      url ? `<a class="primary-button external-link" href="${escape(url)}" target="_blank" rel="noopener noreferrer">${icon('external')} Открыть Theia</a>` : '')}`;
+    ${emptyState('files', 'Рабочая область Krafto', 'Файлы и редактор доступны в браузерной или настольной версии Krafto.',
+      url ? `<a class="primary-button external-link" href="${escape(url)}" target="_blank" rel="noopener noreferrer">${icon('external')} Открыть редактор</a>` : '')}`;
 }
 
 function messagesView(chat: Chat) {
@@ -216,11 +262,11 @@ function render({ focus = false, bottom = false } = {}) {
   } else {
     content = { chats: chatList, agents: agentsView, connections: connectionsView, files: filesView }[route.view]();
   }
-  app.innerHTML = `<div class="app-frame${embedded ? ' embedded' : ''}">${topbar(chat)}
+  app.innerHTML = `<div class="app-frame${embedded ? ' embedded' : ''}${workspace ? ' workspace-embedded' : ''}">${topbar(chat)}
     <main class="view${chat ? ' detail' : ''}" id="main">
       ${data && serviceError ? notice(serviceError, 'retry') : ''}
       ${content}
-    </main>${chat ? '' : tabsMarkup()}
+    </main>${chat || workspace ? '' : tabsMarkup()}
   </div>`;
   const feed = app.querySelector<HTMLElement>('.messages');
   if (feed) feed.scrollTop = bottom || !sameChat ? feed.scrollHeight : scroll;
@@ -280,7 +326,7 @@ async function sendMessage(chat: Chat) {
     if (current) {
       messages.set(chat.id, [...(messages.get(chat.id) ?? []), message]);
       addChat({ ...current, updatedAt: current.updatedAt > message.createdAt ? current.updatedAt : message.createdAt });
-      if (drafts.get(chat.id) === raw) drafts.delete(chat.id);
+      if (drafts.get(chat.id) === raw) updateDraft(chat.id);
     }
   } catch (cause) {
     outgoingErrors.set(chat.id, failure(cause));
@@ -344,7 +390,7 @@ async function submitDialog(form: HTMLFormElement) {
       data.chats = data.chats.filter(chat => chat.id !== state.chatId);
       messages.delete(state.chatId);
       messageErrors.delete(state.chatId);
-      drafts.delete(state.chatId);
+      updateDraft(state.chatId);
       outgoingErrors.delete(state.chatId);
       dialog.close();
       navigate('chats', null, true);
@@ -399,7 +445,7 @@ app.addEventListener('input', event => {
   const field = event.target;
   const chat = currentChat();
   if (!(field instanceof HTMLTextAreaElement) || field.id !== 'draft' || !field.form || !chat) return;
-  drafts.set(chat.id, field.value);
+  updateDraft(chat.id, field.value);
   updateSend(field.form, chat);
 });
 
@@ -437,7 +483,7 @@ if (!embedded) window.addEventListener('beforeinstallprompt', event => {
   if (!route.chatId) render();
 });
 
-if (import.meta.env.PROD && window.isSecureContext && 'serviceWorker' in navigator) {
+if (!vscodeBridge && import.meta.env.PROD && window.isSecureContext && 'serviceWorker' in navigator) {
   void navigator.serviceWorker.register(new URL('sw.js', document.baseURI)).catch(error => {
     console.warn('Krafto PWA: не удалось зарегистрировать service worker.', error);
   });

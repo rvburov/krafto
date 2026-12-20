@@ -1,0 +1,63 @@
+services:
+  app:
+    image: ${KRAFTO_IMAGE:-krafto-web:code-oss}
+    init: true
+    restart: unless-stopped
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    cpus: 1.5
+    mem_limit: 2g
+    pids_limit: 256
+    environment:
+      KRAFTO_PUBLIC_ORIGIN: ${KRAFTO_PUBLIC_ORIGIN:?Set the public origin}
+    volumes:
+      - workspace:/workspace
+      - state:/data
+      - home:/home/node
+      - service_socket:/run/krafto
+    tmpfs:
+      - /tmp:size=512m,mode=1777
+    networks: [runtime]
+    healthcheck:
+      test: [CMD, node, -e, "Promise.all([fetch('http://127.0.0.1:4317/api/health'), fetch('http://127.0.0.1:3001/')]).then(rs=>{if(rs.some(r=>!r.ok))process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      start_period: 90s
+      retries: 3
+    logging: &logging
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+  gateway:
+    image: edge-caddy:latest
+    command: [caddy, run, --config, /etc/caddy/Krafto.caddy, --adapter, caddyfile]
+    restart: unless-stopped
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    cpus: 0.25
+    mem_limit: 128m
+    pids_limit: 64
+    environment:
+      KRAFTO_PUBLIC_ORIGIN: ${KRAFTO_PUBLIC_ORIGIN:?Set the public origin}
+      KRAFTO_AUTH_USER: ${KRAFTO_AUTH_USER:?Set the login}
+      KRAFTO_AUTH_HASH: ${KRAFTO_AUTH_HASH:?Set a bcrypt password hash}
+    volumes:
+      - ./gateway.caddy:/etc/caddy/Krafto.caddy:ro
+      - service_socket:/run/krafto:ro
+    tmpfs:
+      - /data:uid=1000,gid=1000,size=16m
+      - /config:uid=1000,gid=1000,size=1m
+    networks: [runtime]
+    depends_on:
+      app: {condition: service_healthy}
+    logging: *logging
+networks:
+  runtime: {}
+volumes:
+  workspace: {}
+  state: {}
+  home: {}
+  service_socket: {}
